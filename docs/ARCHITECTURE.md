@@ -23,12 +23,13 @@ Static class that performs mouse cursor movement using Windows API:
 - `SetCursorPos` - Sets cursor position
 - `Wiggle()` - Simple back-and-forth movement
 - `CircleWiggle()` - Square pattern movement
+- `PressControl()` - Brief Ctrl key press via `SendInput`
 
 ### WigglerSettings.cs
 Configuration class with default values:
 - `IntervalSeconds` (default: 30)
 - `PixelDistance` (default: 1)
-- `UseCirclePattern` (default: false)
+- `Pattern` (default: `Simple`; `Simple`, `Circle` or `CtrlKey`)
 - `Enabled` (default: true)
 
 ## Data Flow
@@ -40,13 +41,13 @@ Timer Tick
 WigglerSettings (check Enabled)
     |
     v
-MouseMover.Wiggle() or CircleWiggle()
+MouseMover.Wiggle(), CircleWiggle() or PressControl()
     |
     v
 Windows API (user32.dll)
     |
     v
-Cursor moves and returns
+Cursor moves and returns (or Ctrl is pressed and released)
 ```
 
 ## Build Configuration
