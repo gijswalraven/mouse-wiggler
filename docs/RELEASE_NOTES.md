@@ -1,5 +1,26 @@
 # Release Notes
 
+## v1.2
+
+### New Features
+
+- **Ctrl key pattern** - New option under Pattern: briefly presses and releases the Control key instead of moving the mouse. Use this when Windows no longer detects mouse movement as activity (seen on some laptops).
+
+### Changes
+
+- Pattern setting is now Simple, Circle or Ctrl key.
+
+### Download
+
+Download `MouseWiggler.exe` (~173 KB).
+
+### Requirements
+
+- Windows 10/11 (x64)
+- [.NET 8.0 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+---
+
 ## v1.1.0
 
 ### New Features
