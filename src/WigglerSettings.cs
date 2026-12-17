@@ -19,9 +19,9 @@ public class WigglerSettings
     public int PixelDistance { get; set; } = 4;
 
     /// <summary>
-    /// Whether to use circle wiggle pattern instead of simple back-and-forth.
+    /// How activity is simulated (mouse movement or Ctrl key press).
     /// </summary>
-    public bool UseCirclePattern { get; set; } = false;
+    public WigglePattern Pattern { get; set; } = WigglePattern.Simple;
 
     /// <summary>
     /// Whether the service is enabled.
@@ -32,4 +32,11 @@ public class WigglerSettings
     /// Whether to automatically pause when running on battery power.
     /// </summary>
     public bool PauseOnBattery { get; set; } = true;
+}
+
+public enum WigglePattern
+{
+    Simple,
+    Circle,
+    CtrlKey
 }

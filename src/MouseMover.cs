@@ -23,6 +23,9 @@ public static class MouseMover
 
     private const int INPUT_MOUSE = 0;
     private const uint MOUSEEVENTF_MOVE = 0x0001;
+    private const int INPUT_KEYBOARD = 1;
+    private const uint KEYEVENTF_KEYUP = 0x0002;
+    private const ushort VK_CONTROL = 0x11;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT
@@ -35,7 +38,24 @@ public static class MouseMover
     private struct INPUT
     {
         public int type;
-        public MOUSEINPUT mi;
+        public InputUnion u;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputUnion
+    {
+        [FieldOffset(0)] public MOUSEINPUT mi;
+        [FieldOffset(0)] public KEYBDINPUT ki;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT
+    {
+        public ushort wVk;
+        public ushort wScan;
+        public uint dwFlags;
+        public uint time;
+        public IntPtr dwExtraInfo;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -88,14 +108,17 @@ public static class MouseMover
         var input = new INPUT
         {
             type = INPUT_MOUSE,
-            mi = new MOUSEINPUT
+            u = new InputUnion
             {
-                dx = dx,
-                dy = dy,
-                mouseData = 0,
-                dwFlags = MOUSEEVENTF_MOVE,
-                time = 0,
-                dwExtraInfo = IntPtr.Zero
+                mi = new MOUSEINPUT
+                {
+                    dx = dx,
+                    dy = dy,
+                    mouseData = 0,
+                    dwFlags = MOUSEEVENTF_MOVE,
+                    time = 0,
+                    dwExtraInfo = IntPtr.Zero
+                }
             }
         };
 
@@ -118,5 +141,30 @@ public static class MouseMover
             SendMouseMove(deltaX[i], deltaY[i]);
             Thread.Sleep(25);
         }
+    }
+
+    /// <summary>
+    /// Briefly presses and releases the Control key.
+    /// Counts as user activity without moving the cursor.
+    /// </summary>
+    public static void PressControl()
+    {
+        SendKey(VK_CONTROL, 0);
+        Thread.Sleep(50);
+        SendKey(VK_CONTROL, KEYEVENTF_KEYUP);
+    }
+
+    private static void SendKey(ushort vk, uint flags)
+    {
+        var input = new INPUT
+        {
+            type = INPUT_KEYBOARD,
+            u = new InputUnion
+            {
+                ki = new KEYBDINPUT { wVk = vk, dwFlags = flags }
+            }
+        };
+
+        SendInput(1, [input], Marshal.SizeOf<INPUT>());
     }
 }

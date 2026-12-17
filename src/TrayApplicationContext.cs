@@ -98,13 +98,17 @@ public class TrayApplicationContext : ApplicationContext
         menu.Items.Add(intervalMenu);
 
         var patternMenu = new ToolStripMenuItem("Pattern");
-        patternMenu.DropDownItems.Add(new ToolStripMenuItem("Simple", null, (s, e) => SetPattern(false))
+        patternMenu.DropDownItems.Add(new ToolStripMenuItem("Simple", null, (s, e) => SetPattern(WigglePattern.Simple))
         {
-            Checked = !_settings.UseCirclePattern
+            Checked = _settings.Pattern == WigglePattern.Simple
         });
-        patternMenu.DropDownItems.Add(new ToolStripMenuItem("Circle", null, (s, e) => SetPattern(true))
+        patternMenu.DropDownItems.Add(new ToolStripMenuItem("Circle", null, (s, e) => SetPattern(WigglePattern.Circle))
         {
-            Checked = _settings.UseCirclePattern
+            Checked = _settings.Pattern == WigglePattern.Circle
+        });
+        patternMenu.DropDownItems.Add(new ToolStripMenuItem("Ctrl key", null, (s, e) => SetPattern(WigglePattern.CtrlKey))
+        {
+            Checked = _settings.Pattern == WigglePattern.CtrlKey
         });
         menu.Items.Add(patternMenu);
 
@@ -136,7 +140,7 @@ public class TrayApplicationContext : ApplicationContext
     {
         var result = MessageBox.Show(
             "Mouse Wiggler\n\n" +
-            "Prevents screen lock by periodically moving the mouse cursor.\n\n" +
+            "Prevents screen lock by periodically moving the mouse cursor\nor pressing the Ctrl key.\n\n" +
             "GitHub: github.com/gijswalraven/mouse-wiggler\n\n" +
             "Click OK to open the repository.",
             "About Mouse Wiggler",
@@ -227,13 +231,17 @@ public class TrayApplicationContext : ApplicationContext
             // Prevent Windows from sleeping/locking
             MouseMover.PreventSleep();
 
-            if (_settings.UseCirclePattern)
+            switch (_settings.Pattern)
             {
-                MouseMover.CircleWiggle(_settings.PixelDistance);
-            }
-            else
-            {
-                MouseMover.Wiggle(_settings.PixelDistance);
+                case WigglePattern.Circle:
+                    MouseMover.CircleWiggle(_settings.PixelDistance);
+                    break;
+                case WigglePattern.CtrlKey:
+                    MouseMover.PressControl();
+                    break;
+                default:
+                    MouseMover.Wiggle(_settings.PixelDistance);
+                    break;
             }
         }
     }
@@ -296,9 +304,9 @@ public class TrayApplicationContext : ApplicationContext
         UpdateIntervalMenu();
     }
 
-    private void SetPattern(bool useCircle)
+    private void SetPattern(WigglePattern pattern)
     {
-        _settings.UseCirclePattern = useCircle;
+        _settings.Pattern = pattern;
         UpdatePatternMenu();
     }
 
@@ -368,10 +376,11 @@ public class TrayApplicationContext : ApplicationContext
     {
         if (_trayIcon.ContextMenuStrip?.Items[3] is ToolStripMenuItem patternMenu)
         {
-            if (patternMenu.DropDownItems[0] is ToolStripMenuItem simple)
-                simple.Checked = !_settings.UseCirclePattern;
-            if (patternMenu.DropDownItems[1] is ToolStripMenuItem circle)
-                circle.Checked = _settings.UseCirclePattern;
+            for (var i = 0; i < patternMenu.DropDownItems.Count; i++)
+            {
+                if (patternMenu.DropDownItems[i] is ToolStripMenuItem item)
+                    item.Checked = (int)_settings.Pattern == i;
+            }
         }
     }
 
